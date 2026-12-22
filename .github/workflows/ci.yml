@@ -1,0 +1,105 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+    tags:
+      - "v*.*.*"
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  quality-and-tests:
+    name: Lint, Typecheck & TDD Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.11+
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+
+      - name: Ruff lint
+        run: ruff check .
+
+      - name: Ruff format check
+        run: ruff format --check .
+
+      - name: Mypy type check
+        run: mypy src
+
+      - name: Pytest suite
+        run: pytest -q
+
+  release-and-docs-guard:
+    name: SemVer, Changelog & Docs Guard
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout base and head history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Verify SemVer, CHANGELOG.md and docs updates
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          CHANGED=$(git diff --name-only "$BASE_SHA" "$HEAD_SHA")
+          echo "Changed files:"
+          echo "$CHANGED"
+
+          if echo "$CHANGED" | grep -qE '^src/pcapforge/'; then
+            echo "$CHANGED" | grep -q '^pyproject\.toml$' || {
+              echo "Erro: alteracoes em src/pcapforge/ exigem atualizacao de versao em pyproject.toml."
+              exit 1
+            }
+            echo "$CHANGED" | grep -q '^CHANGELOG\.md$' || {
+              echo "Erro: alteracoes em src/pcapforge/ exigem registro em CHANGELOG.md."
+              exit 1
+            }
+            echo "$CHANGED" | grep -qE '^(README\.md|docs/)' || {
+              echo "Erro: alteracoes em src/pcapforge/ exigem atualizacao em README.md ou docs/."
+              exit 1
+            }
+          fi
+
+  build-package:
+    name: Package & Artifact Check
+    needs: quality-and-tests
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout tag
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Build sdist and wheel
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install build
+          python -m build

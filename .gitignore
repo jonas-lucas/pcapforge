@@ -1,0 +1,30 @@
+.venv/
+.agents/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Build & Packaging
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# Caches & Coverage
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Environment & Logs
+.env
+.env.*
+*.log
+
+# External / sensitive captures (keep synthetic fixtures in tests/fixtures/)
+captures/
+*.pcapng
