@@ -58,6 +58,19 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Protect MANUAL_VERIFICATION.md from automated PR changes
+        if: "!contains(github.event.pull_request.labels.*.name, 'allow-manual-doc-edit')"
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          CHANGED=$(git diff --name-only "$BASE_SHA" "$HEAD_SHA")
+          if echo "$CHANGED" | grep -q '^docs/MANUAL_VERIFICATION\.md$'; then
+            echo "Erro: docs/MANUAL_VERIFICATION.md e de uso humano. Adicione o label 'allow-manual-doc-edit' se a alteracao for intencional."
+            exit 1
+          fi
+
       - name: Verify SemVer, CHANGELOG.md and docs updates
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
@@ -77,8 +90,9 @@ jobs:
               echo "Erro: alteracoes em src/pcapforge/ exigem registro em CHANGELOG.md."
               exit 1
             }
-            echo "$CHANGED" | grep -qE '^(README\.md|docs/)' || {
-              echo "Erro: alteracoes em src/pcapforge/ exigem atualizacao em README.md ou docs/."
+            DOCS_CHANGED=$(echo "$CHANGED" | grep -v '^docs/MANUAL_VERIFICATION\.md$' || true)
+            echo "$DOCS_CHANGED" | grep -qE '^(README\.md|docs/)' || {
+              echo "Erro: alteracoes em src/pcapforge/ exigem atualizacao em README.md ou docs/ (exceto MANUAL_VERIFICATION.md)."
               exit 1
             }
           fi
