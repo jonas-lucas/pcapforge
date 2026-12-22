@@ -1,4 +1,12 @@
-# pcapforge
+# PCAPForge
+
+[![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![Code Style](https://img.shields.io/badge/code%20style-Ruff-D7FF64?logo=ruff&logoColor=black)](https://docs.astral.sh/ruff/)
+[![License](https://img.shields.io/github/license/jonas-lucas/pcapforge)](https://github.com/jonas-lucas/pcapforge/blob/main/LICENSE)
+[![CI](https://github.com/jonas-lucas/pcapforge/actions/workflows/ci.yml/badge.svg)](https://github.com/jonas-lucas/pcapforge/actions/workflows/ci.yml)
+![Repo Size](https://img.shields.io/github/repo-size/jonas-lucas/pcapforge)
+![Last Commit](https://img.shields.io/github/last-commit/jonas-lucas/pcapforge)
+
 
 Modular PCAP forensics and Root-me challenge dissector framework.
 
@@ -40,3 +48,9 @@ ruff format --check .
 mypy src
 pytest -q
 ```
+
+---
+
+### Author
+
+[Jonas Lima](https://github.com/jonas-lucas)
