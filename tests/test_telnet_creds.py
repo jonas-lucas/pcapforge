@@ -5,6 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from scapy.all import IP, TCP, Raw, wrpcap  # type: ignore[attr-defined]
+from scapy.packet import Packet
 
 from pcapforge.core.engine import ForensicEngine
 from pcapforge.exporters import export_json
@@ -19,7 +20,7 @@ def _build_telnet_fixture(path: Path) -> None:
     dport = 23
 
     # Simulate Telnet IAC negotiation + login prompt + char-by-char user/pass
-    frames = [
+    frames: list[Packet] = [
         # Server IAC WILL ECHO + login:
         IP(src=server_ip, dst=client_ip)
         / TCP(sport=dport, dport=sport, flags="PA", seq=1, ack=1)

@@ -53,7 +53,7 @@ class Finding:
     category: str
     summary: str
     secret_value: str | None = None
-    metadata: dict[str, str] = field(default_factory=dict)
+    metadata: dict[str, str] = field(default_factory=dict[str, str])
 
     def render_secret(self, reveal_secrets: bool = False) -> str | None:
         """Return raw secret only when explicitly requested."""
@@ -87,10 +87,10 @@ class AnalysisResult:
     """Aggregated output of running one or more modules over a PCAP."""
 
     pcap_path: str
-    modules_executed: list[str] = field(default_factory=list)
-    findings: list[Finding] = field(default_factory=list)
-    artifacts: list[Artifact] = field(default_factory=list)
-    errors: list[DiagnosticError] = field(default_factory=list)
+    modules_executed: list[str] = field(default_factory=list[str])
+    findings: list[Finding] = field(default_factory=list[Finding])
+    artifacts: list[Artifact] = field(default_factory=list[Artifact])
+    errors: list[DiagnosticError] = field(default_factory=list[DiagnosticError])
 
 
 @runtime_checkable
